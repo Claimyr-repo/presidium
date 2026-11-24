@@ -7,7 +7,7 @@ const RetryAwsErrors = require('./internal/RetryAwsErrors')
 const HttpAgent = require('./HttpAgent')
 const Dynamo = require('./Dynamo')
 const placeholderCredentials = require('./internal/placeholderCredentials')
-const Mux = require('rubico/monad/Mux')
+const raceAsyncIterators = require('./internal/raceAsyncIterators')
 
 const { identity, differenceWith } = rubicox
 
@@ -458,7 +458,10 @@ DynamoStream.prototype[Symbol.asyncIterator] = async function* () {
     }
   }
 
-  let muxAsyncIterator = Mux.race([
+  // every shard's reader and the timers as one iterator. Not rubico's Mux.race: it kept every record it had yielded
+  // for as long as any other entry was still waiting, and the safety listing waits 5 minutes
+  // (internal/raceAsyncIterators.js)
+  let muxAsyncIterator = raceAsyncIterators([
     ...starting.map(startReading),
     safetyListings,
   ])
@@ -477,7 +480,7 @@ DynamoStream.prototype[Symbol.asyncIterator] = async function* () {
       }
     }
     if (newShards.length > 0) {
-      muxAsyncIterator = Mux.race([
+      muxAsyncIterator = raceAsyncIterators([
         ...newShards.map(startReading),
         muxAsyncIterator,
       ])
@@ -506,7 +509,7 @@ DynamoStream.prototype[Symbol.asyncIterator] = async function* () {
 
   const scheduleChildListing = ms => {
     childTimerPending = true
-    muxAsyncIterator = Mux.race([
+    muxAsyncIterator = raceAsyncIterators([
       childTimer(ms),
       muxAsyncIterator,
     ])

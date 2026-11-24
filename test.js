@@ -7,6 +7,7 @@ const test = Test.all([
   require('./ClaimyrCredentials.test'),
   require('./ClaimyrDynamoStream.test'),
   require('./ClaimyrDynamoStreamShards.test'),
+  require('./ClaimyrDynamoStreamMemory.test'),
   require('./ClaimyrHttpServer.test'),
   require('./Dependency.test'),
   require('./Docker.test'),
