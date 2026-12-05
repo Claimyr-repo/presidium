@@ -13,6 +13,9 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    # whether the repo holds a Codecov token: true or false only, the token itself stays out of the job's env
+    env:
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     services:
       dynamo:
@@ -76,7 +79,19 @@ jobs:
       uses: actions/setup-node@v1
       with:
         node-version: ${{ matrix.node-version }}
-    - run: npm i && npx nyc --reporter=lcovonly npm test && npx codecov --token=3586c688-30cd-46be-a6c4-79a6e0f7fe80 --file=coverage/lcov.info && npm run lint
+    - run: npm i && npx nyc --reporter=lcovonly npm test
       env:
         AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
         AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+    # the Codecov upload token is the repo secret CODECOV_TOKEN, given to this step alone; with no secret the upload is
+    # skipped, and a failed upload never fails the run. The token written here until 2026-12-04 was the upstream
+    # project's own (richytong/presidium), never Claimyr's; it is still in git history
+    - name: Upload coverage to Codecov
+      if: env.HAS_CODECOV_TOKEN == 'true'
+      continue-on-error: true
+      run: npx codecov --file=coverage/lcov.info
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+    - run: npm run lint
