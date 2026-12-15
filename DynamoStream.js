@@ -4,7 +4,7 @@ const DynamoDBStreams = require('aws-sdk/clients/dynamodbstreams')
 const rubicox = require('rubico/x')
 const has = require('./internal/has')
 const RetryAwsErrors = require('./internal/RetryAwsErrors')
-const HttpAgent = require('./HttpAgent')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 const Dynamo = require('./Dynamo')
 const placeholderCredentials = require('./internal/placeholderCredentials')
 const raceAsyncIterators = require('./internal/raceAsyncIterators')
@@ -90,6 +90,7 @@ const DynamoStream = function (options) {
     'sessionToken',
     'region',
     'endpoint',
+    'httpOptions',
   ])
   this.table = options.table
   this.getRecordsLimit = options.getRecordsLimit ?? 1000
@@ -107,6 +108,7 @@ const DynamoStream = function (options) {
     apiVersion: '2012-08-10',
     ...placeholderCredentials(awsCreds),
     ...awsCreds,
+    ...defaultHttpOptions(awsCreds),
   })
 
   this.retryListStreams = RetryAwsErrors(

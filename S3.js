@@ -1,6 +1,7 @@
 require('rubico/global')
 const AWSS3 = require('aws-sdk/clients/s3')
 const identity = require('rubico/x/identity')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name S3
@@ -27,6 +28,7 @@ const S3 = function (options) {
     s3ForcePathStyle: true,
     signatureVersion: 'v4',
     ...options,
+    ...defaultHttpOptions(options),
   })
   return this
 }

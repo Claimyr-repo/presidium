@@ -2,6 +2,7 @@ require('rubico/global')
 const AWSEC2 = require('aws-sdk/clients/ec2')
 const AWSEC2DescribeInstancesFilters = require('./internal/AWSEC2DescribeInstancesFilters.js')
 const filterExistsAndNotEmpty = require('./internal/filterExistsAndNotEmpty')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name EC2
@@ -24,15 +25,18 @@ const filterExistsAndNotEmpty = require('./internal/filterExistsAndNotEmpty')
  * https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
  */
 const EC2 = function (options) {
+  const picked = pick([
+    'accessKeyId',
+    'secretAccessKey',
+    'sessionToken',
+    'region',
+    'endpoint',
+    'httpOptions',
+  ])(options)
   this.awsEc2 = new AWSEC2({
     apiVersion: '2016-11-15',
-    ...pick([
-      'accessKeyId',
-      'secretAccessKey',
-      'sessionToken',
-      'region',
-      'endpoint',
-    ])(options),
+    ...picked,
+    ...defaultHttpOptions(picked),
   })
   return this
 }

@@ -4,6 +4,7 @@ const AWSAutoScalingDescribeAutoScalingGroupsFilters =
   require('./internal/AWSAutoScalingDescribeAutoScalingGroupsFilters')
 const filterExistsAndNotEmpty = require('./internal/filterExistsAndNotEmpty')
 const filterExists = require('./internal/filterExists')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name AutoScaling
@@ -23,15 +24,18 @@ const filterExists = require('./internal/filterExists')
  * ```
  */
 const AutoScaling = function (options) {
+  const picked = pick([
+    'accessKeyId',
+    'secretAccessKey',
+    'sessionToken',
+    'region',
+    'endpoint',
+    'httpOptions',
+  ])(options)
   this.awsAutoScaling = new AWSAutoscaling({
     apiVersion: '2011-01-01',
-    ...pick([
-      'accessKeyId',
-      'secretAccessKey',
-      'sessionToken',
-      'region',
-      'endpoint',
-    ])(options),
+    ...picked,
+    ...defaultHttpOptions(picked),
   })
   return this
 }

@@ -47,6 +47,7 @@ const DynamoIndex = function (options) {
     'sessionToken',
     'region',
     'endpoint',
+    'httpOptions',
   ])(options))
   this.connection = this.dynamo.connection
 

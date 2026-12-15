@@ -1,5 +1,6 @@
 require('rubico/global')
 const AWSECR = require('aws-sdk/clients/ecr')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name ECR
@@ -19,15 +20,18 @@ const AWSECR = require('aws-sdk/clients/ecr')
  * ```
  */
 const ECR = function (options) {
+  const picked = pick([
+    'accessKeyId',
+    'secretAccessKey',
+    'sessionToken',
+    'region',
+    'endpoint',
+    'httpOptions',
+  ])(options)
   this.awsEcr = new AWSECR({
     apiVersion: '2015-09-21',
-    ...pick([
-      'accessKeyId',
-      'secretAccessKey',
-      'sessionToken',
-      'region',
-      'endpoint',
-    ])(options),
+    ...picked,
+    ...defaultHttpOptions(picked),
   })
   return this
 }

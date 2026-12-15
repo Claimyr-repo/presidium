@@ -28,6 +28,7 @@ const S3Bucket = function (options) {
     'region',
     'endpoint',
     'signatureVersion',
+    'httpOptions',
   ])(options))
   this.ready = this.s3.getBucketLocation(this.name).catch(async error => {
     if (error.name == 'NoSuchBucket') {

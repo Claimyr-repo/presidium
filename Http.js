@@ -2,6 +2,7 @@ const fetch = require('node-fetch')
 const nodePath = require('path')
 const get = require('rubico/get')
 const curry = require('rubico/curry')
+const { getSharedAgent } = require('./internal/defaultHttpOptions')
 
 const pathJoin = nodePath.join
 
@@ -25,7 +26,10 @@ const Http = function (url, httpOptions) {
     return new Http(url, httpOptions)
   }
   this.url = new URL(url)
-  this.httpOptions = httpOptions
+  const agent = getSharedAgent(this.url.href)
+  this.httpOptions = httpOptions?.agent != null
+    ? httpOptions
+    : { agent, ...httpOptions }
   return this
 }
 

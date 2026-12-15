@@ -59,6 +59,7 @@ const DynamoTable = function (options) {
     'sessionToken',
     'region',
     'endpoint',
+    'httpOptions',
   ])(options))
   this.client = this.dynamo.connection
   this.ready = this.inspect().then(async () => {

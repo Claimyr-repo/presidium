@@ -1,5 +1,6 @@
 const AWSKinesis = require('aws-sdk/clients/kinesis')
 const placeholderCredentials = require('./internal/placeholderCredentials')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name Kinesis
@@ -28,6 +29,7 @@ const Kinesis = function (options) {
     apiVersion: '2013-12-02',
     ...placeholderCredentials(options),
     ...options,
+    ...defaultHttpOptions(options),
   })
   return this
 }

@@ -1,5 +1,6 @@
 require('rubico/global')
 const AWSSecretsManager = require('aws-sdk/clients/secretsmanager')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 /**
  * @name SecretsManager
@@ -17,15 +18,18 @@ const AWSSecretsManager = require('aws-sdk/clients/secretsmanager')
  * ```
  */
 const SecretsManager = function (options) {
+  const picked = pick([
+    'accessKeyId',
+    'secretAccessKey',
+    'sessionToken',
+    'region',
+    'endpoint',
+    'httpOptions',
+  ])(options)
   this.awsSecretsManager = new AWSSecretsManager({
     apiVersion: '2017-10-17',
-    ...pick([
-      'accessKeyId',
-      'secretAccessKey',
-      'sessionToken',
-      'region',
-      'endpoint',
-    ])(options),
+    ...picked,
+    ...defaultHttpOptions(picked),
   })
 }
 

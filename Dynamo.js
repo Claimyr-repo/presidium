@@ -5,7 +5,7 @@ const AWSDynamo = require('aws-sdk/clients/dynamodb')
 const getFirstKey = require('./internal/getFirstKey')
 const getFirstValue = require('./internal/getFirstValue')
 const placeholderCredentials = require('./internal/placeholderCredentials')
-const HttpAgent = require('./HttpAgent')
+const defaultHttpOptions = require('./internal/defaultHttpOptions')
 
 const isArray = Array.isArray
 
@@ -48,6 +48,7 @@ const Dynamo = function (options) {
     apiVersion: '2012-08-10',
     ...placeholderCredentials(options),
     ...options,
+    ...defaultHttpOptions(options),
   })
   return this
 }
